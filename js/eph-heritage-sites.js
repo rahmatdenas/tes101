@@ -46,33 +46,15 @@ function formatWikidataDate(dateString, precision) {
 
 
 function loadPrimaryData() {
-  let tiketPencarianIni = currentSearchToken;
   doPreProcessing();
 
   populateProvinceTypesData() 
+.then(() =>  populateCoordinatesData())
+.then(() => populateMapAndIndex())
     .then(() => {
-      // Gerbang 1: Cek sebelum memproses koordinat
-      if (currentSearchToken !== tiketPencarianIni) throw 'ABORTED';
-      
-      return populateCoordinatesData().then(() => {
-         // Gerbang 2: Cek sebelum menyuntikkan data ke Peta dan Daftar HTML
-         if (currentSearchToken !== tiketPencarianIni) throw 'ABORTED';
-         populateMapAndIndex();
-      });
-    })
-    .then(() => {
-      // Gerbang 3: Cek sebelum membuang layar loading
-      if (currentSearchToken !== tiketPencarianIni) throw 'ABORTED';
-      
-      // 1. Matikan layar loading secara resmi (isFetching = false)
       enableApp(); 
-      
-      // =========================================================
-      // +++ PAKSA RENDER SEKARANG (UI BEBAS DARI SANDERA) +++
-      // =========================================================
       applyIntersectionFilter(); 
       processHashChange();
-
       // +++ TAMBAHAN BARU: BANGUNKAN TOMBOL "SEMUA HASIL" +++
       let btnAll = document.getElementById('btn-all');
       if (btnAll) {
@@ -84,11 +66,9 @@ function loadPrimaryData() {
       populateImageAndWikipediaData();
     })
     .catch(error => {
-       // KUNCI: Karena kita melempar (throw) 'ABORTED' dari gerbang di atas, 
-       // error tersebut akan ditangkap di sini dan diabaikan dengan aman tanpa merusak UI.
-       if (error === 'ABORTED') {
-         console.log("Pencarian dibatalkan atau diganti. Data kadaluarsa dibuang.");
-         return; 
+if (error === 'ABORTED' || error.name === 'AbortError') {
+        console.log("Pencarian dibatalkan. Menghentikan proses secara aman.");
+        return;
        }
 
        // 1. Matikan status memuat agar animasi berhenti
@@ -575,8 +555,6 @@ const tarikSatuKloter = async (cicilan) => {
       // Tunggu SEMUA kloter paralel selesai menembak
       await Promise.all(daftarJanji);
 
-      if (currentSearchToken !== tiketPencarianIni) throw 'ABORTED';
-
       // UPDATE PETA & DAFTAR CUKUP 1 KALI DI SINI (Anti-Ngelag)
       Object.values(Records).forEach(r => {
         if (r.id !== currentDisplayedQid) {
@@ -606,8 +584,6 @@ const tarikSatuKloter = async (cicilan) => {
         // Sistem menunggu 3 kloter ini selesai
         await Promise.all(daftarJanji);
 
-        if (currentSearchToken !== tiketPencarianIni) break;
-
         // Update Persentase (Pengecekan 'active' dihilangkan agar tetap update meski tombol dipilih)
         chunksCompleted += potonganBatch.length;
         let persentase = Math.round((chunksCompleted / kelompokCicilan.length) * 100);
@@ -623,15 +599,10 @@ const tarikSatuKloter = async (cicilan) => {
       }
     }
   } catch (error) {
-    if (error === 'ABORTED') {
-      console.log('Penarikan gambar/artikel dihentikan karena pencarian baru.');
-    } else {
-      console.error("Proses penarikan gambar terhenti:", error);
-    }
+  if (error === 'ABORTED' || error.name === 'AbortError') {
+    console.log('Penarikan gambar/artikel dihentikan karena pencarian baru.');
   }
-
-  // JARING PENGAMAN: Pastikan user tidak keburu klik menu lain sebelum mengembalikan teks
-  if (currentSearchToken !== tiketPencarianIni) return;
+}
 
   // ========================================================
   // KEMBALIKAN TEKS TOMBOL KE ASLINYA SETELAH 100% SELESAI
