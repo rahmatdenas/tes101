@@ -102,7 +102,9 @@ if (error === 'ABORTED' || error.name === 'AbortError') {
 
 function doPreProcessing() {
   let anchorElem = document.getElementById('wdqs-link');
-  anchorElem.href = 'https://query.wikidata.org/#' + encodeURIComponent(ABOUT_SPARQL_QUERY);
+  if (anchorElem) {
+    anchorElem.href = 'https://query.wikidata.org/#' + encodeURIComponent(ABOUT_SPARQL_QUERY);
+  }
   processHashChange();
 }
 
@@ -592,7 +594,11 @@ const tarikSatuKloter = async (cicilan) => {
         if (btnArt) btnArt.textContent = `Artikel (${persentase}%)`;
 
         // Update Peta & Daftar HANYA setelah 1 batch (3 kloter) selesai
-        Object.values(Records).forEach(r => r.panelElem = undefined);
+Object.values(Records).forEach(r => {
+  if (r.id !== currentDisplayedQid) {
+    r.panelElem = undefined;
+  }
+});
         if (activeFeatures.has('image') || activeFeatures.has('article')) {
           applyIntersectionFilter(true); 
         }
