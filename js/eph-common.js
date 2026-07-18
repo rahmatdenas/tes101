@@ -943,22 +943,13 @@ function extractImageFilename(image) {
   return decodeURIComponent(image.value.replace(regex, ''));
 }
 
-function parseDate(result, keyName) {
-  let dateVal = result[keyName].value;
-  if (result[keyName + 'Precision'].value === YEAR_PRECISION) {
-    return dateVal.substr(0, 4);
-  } else {
-    let date = new Date(dateVal);
-    return date.toLocaleDateString('en-US', { month : 'long', day : 'numeric', year : 'numeric' });
-  }
-}
 
 // ============================================================
 // FITUR RADAR GPS: MENCARI SITUS DALAM RADIUS TERTENTU
 // ============================================================
 function jalankanFilterGPS(selectElem) {
   // 1. Beri tahu pengguna sistem sedang mencari
-  selectElem.options[selectElem.selectedIndex].text = "⏳ Mencari satelit GPS...";
+  selectElem.options[selectElem.selectedIndex].text = "Mencari satelit GPS...";
 
   // =========================================================
   // KUNCI KECERDASAN: SIMPAN & MATIKAN AUTO-ZOOM PLUGIN
